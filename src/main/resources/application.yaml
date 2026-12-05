@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: hitachi-exam
+
+  datasource:
+    url: jdbc:h2:mem:smartparkdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+    defer-datasource-initialization: true
+
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+
+jwt:
+  secret: P31Cqb4dHIZCO25hqIVbkp4KCqbNfwOjB7xKgfzkDv0=
+  expiration: 3600000
+
+app:
+  auth:
+    username: admin
+    password: admin123
