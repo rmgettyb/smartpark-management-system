@@ -1,0 +1,140 @@
+{
+	"info": {
+		"_postman_id": "796a20fa-6cf7-46d7-85a1-6878047b9aa7",
+		"name": "SmartPark Management System API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "9359701"
+	},
+	"item": [
+		{
+			"name": "Authorization",
+			"item": [
+				{
+					"name": "login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"admin123\"\r\n}"
+						},
+						"url": "http://localhost:8080/api/auth/login"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Parking Management",
+			"item": [
+				{
+					"name": "parking-registration",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"location\": \"Manila\",\r\n    \"capacity\": 10,\r\n    \"costPerMinute\": 20.00\r\n}"
+						},
+						"url": "http://localhost:8080/api/v1/parking-lots"
+					},
+					"response": []
+				},
+				{
+					"name": "check-in",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"parkingLotId\": \"024967f9-0f70-49a0-be38-df646db1e660\",\r\n    \"licensePlate\": \"DAV-1414\"\r\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/v1/parking-lots/check-in",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"v1",
+								"parking-lots",
+								"check-in"
+							],
+							"query": [
+								{
+									"key": "Content-Type",
+									"value": "application/json",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "checkout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"licensePlate\": \"DAV-1414\"\r\n}"
+						},
+						"url": "http://localhost:8080/api/v1/parking-lots/check-out"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Vehicle Management",
+			"item": [
+				{
+					"name": "vehicle-registration",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"licensePlate\": \"QCY-1022\",\r\n    \"type\": \"MOTORCYCLE\",\r\n    \"ownersName\": \"Jake\"\r\n}"
+						},
+						"url": "http://localhost:8080/api/v1/vehicle"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

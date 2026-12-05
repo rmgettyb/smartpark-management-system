@@ -206,22 +206,127 @@ The following endpoints provide the main application operations.
 | Method | Endpoint | Description                                                                                               |
 |---|---|-----------------------------------------------------------------------------------------------------------|
 | POST | `/api/v1/parking-lots` | Register a parking lot                                                                                    |
-| GET | `api/v1/parking-lots/view` | Retrieve occupancy, availability and all vehicles currently parked in the parking lot using parking lot id |
+| GET | `/api/v1/parking-lots/view` | Retrieve occupancy, availability and vehicles currently parked in a lot |
 
 ### Vehicle Management
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/vehicle` | Register a vehicle |
+| POST | `/api/v1/vehicle` | Register a vehicle |
 
 ### Parking Operations
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/parking/check-in` | Check in a vehicle |
-| POST | `/api/parking/check-out` | Check out a vehicle using its license plate number |
+| POST | `/api/v1/parking-lots/check-in` | Check in a vehicle |
+| POST | `/api/v1/parking-lots/check-out` | Check out a vehicle using its license plate number |
 
-**Note:** Refer to the corresponding controller classes for the exact request and response structures.
+### Sample requests
+
+The login endpoint is public. For all other requests, include `Authorization: Bearer <accessToken>` and `Content-Type: application/json`. The default credentials are configured under `app.auth` in `src/main/resources/application.yaml`.
+
+#### 1. Log in
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+```
+
+```json
+{
+  "username": "admin",
+  "password": "admin123"
+}
+```
+
+Copy the `accessToken` from the response and use it as the Bearer token in the protected API requests below.
+
+#### 2. Register a parking lot
+
+```http
+POST /api/v1/parking-lots
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+```
+
+```json
+{
+  "location": "Downtown",
+  "capacity": 40,
+  "costPerMinute": 0.50
+}
+```
+
+Use the returned `parkingLotId` in the view and check-in requests.
+
+#### 3. View a parking lot
+
+```http
+GET /api/v1/parking-lots/view
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "parkingLotId": "024967f9-0f70-49a0-be38-df646db1e660"
+}
+```
+
+This endpoint expects a request body on a GET. Some HTTP clients do not support GET bodies; use Postman or a client that does.
+
+#### 4. Register a vehicle
+
+```http
+POST /api/v1/vehicle
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+```
+
+```json
+{
+  "licensePlate": "ABC-123",
+  "type": "CAR",
+  "ownersName": "Alex Smith"
+}
+```
+
+Valid `type` values are `CAR`, `MOTORCYCLE`, and `TRUCK`. License plates may contain letters, numbers, and dashes; owner names may contain letters and spaces.
+
+#### 5. Check a vehicle in
+
+Register the vehicle first and provide a valid lot ID (such as the ID returned when creating a parking lot).
+
+```http
+POST /api/v1/parking-lots/check-in
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+```
+
+```json
+{
+  "parkingLotId": "024967f9-0f70-49a0-be38-df646db1e660",
+  "licensePlate": "ABC-123"
+}
+```
+
+#### 6. Check a vehicle out
+
+```http
+POST /api/v1/parking-lots/check-out
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+```
+
+```json
+{
+  "licensePlate": "ABC-123"
+}
+```
+
+The response includes check-in and check-out times and the calculated `parkingFee`.
 
 ## 8. Automatic Parking Expiration
 
