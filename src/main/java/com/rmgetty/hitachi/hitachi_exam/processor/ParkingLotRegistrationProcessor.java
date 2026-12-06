@@ -2,6 +2,7 @@ package com.rmgetty.hitachi.hitachi_exam.processor;
 
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingRegistrationCommand;
 import com.rmgetty.hitachi.hitachi_exam.entity.ParkingLot;
+import com.rmgetty.hitachi.hitachi_exam.exception.ParkingLotRegistrationException;
 import com.rmgetty.hitachi.hitachi_exam.repository.ParkingRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,17 +21,23 @@ public class ParkingLotRegistrationProcessor implements Processor<ParkingRegistr
     public ParkingLot process(ParkingRegistrationCommand command) {
         log.info("Starting parking lot registration process");
 
-        ParkingLot parkingLot = ParkingLot.builder()
-                .parkingLotId(UUID.randomUUID().toString())
-                .capacity(command.getCapacity())
-                .location(command.getLocation())
-                .occupiedSpaces(0)
-                .costPerMinute(command.getCostPerMinute())
-                .build();
+        try {
+            ParkingLot parkingLot = ParkingLot.builder()
+                    .parkingLotId(UUID.randomUUID().toString())
+                    .capacity(command.getCapacity())
+                    .location(command.getLocation())
+                    .occupiedSpaces(0)
+                    .costPerMinute(command.getCostPerMinute())
+                    .build();
 
-        repository.save(parkingLot);
+            repository.save(parkingLot);
 
-        log.info("Parking lot registration process completed successfully");
-        return parkingLot;
+            log.info("Parking lot registration process completed successfully");
+            return parkingLot;
+        } catch (Exception ex) {
+            log.error("Unexpected error occurred during parking lot registration", ex);
+            throw new ParkingLotRegistrationException(
+                    "Unable to complete parking lot registration.", ex);
+        }
     }
 }

@@ -21,6 +21,7 @@ import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,6 +38,7 @@ class JwtAuthenticationFilterTest {
     void setUp() {
         filter = new JwtAuthenticationFilter(jwtService, userDetailsService);
         SecurityContextHolder.clearContext();
+        when(request.getServletPath()).thenReturn("/api/test");
     }
 
     @AfterEach
@@ -47,15 +49,29 @@ class JwtAuthenticationFilterTest {
     @Test
     void continuesWithoutAuthorizationHeader() throws ServletException, IOException {
         when(request.getHeader("Authorization")).thenReturn(null);
+
         filter.doFilter(request, response, filterChain);
+
         verify(filterChain).doFilter(request, response);
     }
 
     @Test
     void continuesForNonBearerAuthorizationHeader() throws ServletException, IOException {
         when(request.getHeader("Authorization")).thenReturn("Basic abc");
+
         filter.doFilter(request, response, filterChain);
+
         verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void skipsH2ConsoleRequests() throws ServletException, IOException {
+        when(request.getServletPath()).thenReturn("/h2-console/login.do");
+
+        filter.doFilter(request, response, filterChain);
+
+        verify(filterChain).doFilter(request, response);
+        verifyNoInteractions(jwtService, userDetailsService);
     }
 
     @Test

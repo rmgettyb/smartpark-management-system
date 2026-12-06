@@ -3,6 +3,7 @@ package com.rmgetty.hitachi.hitachi_exam.processor;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingCheckInCommand;
 import com.rmgetty.hitachi.hitachi_exam.entity.ParkingLot;
 import com.rmgetty.hitachi.hitachi_exam.entity.Vehicle;
+import com.rmgetty.hitachi.hitachi_exam.exception.ParkingCheckInException;
 import com.rmgetty.hitachi.hitachi_exam.exception.ParkingLotFullException;
 import com.rmgetty.hitachi.hitachi_exam.exception.ParkingLotNotFoundException;
 import com.rmgetty.hitachi.hitachi_exam.exception.VehicleAlreadyParkedException;
@@ -20,6 +21,8 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -79,33 +82,33 @@ class ParkingLotCheckInProcessorTest {
     }
 
     @Test
-    void process_shouldThrowWhenParkingLotDoesNotExist() {
+    void process_shouldWrapWhenParkingLotDoesNotExist() {
         when(parkingRepository.findById("lot-1")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> processor.process(command))
-                .isInstanceOf(ParkingLotNotFoundException.class)
-                .hasMessage("Parking lot not found with id: lot-1");
+                .isInstanceOf(ParkingCheckInException.class)
+                .hasMessage("Unable to complete vehicle check-in.")
+                .hasCauseInstanceOf(ParkingLotNotFoundException.class);
 
         verifyNoInteractions(vehicleRepository);
     }
 
     @Test
-    void process_shouldThrowWhenVehicleDoesNotExist() {
+    void process_shouldWrapWhenVehicleDoesNotExist() {
         when(parkingRepository.findById("lot-1")).thenReturn(Optional.of(parkingLot));
         when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> processor.process(command))
-                .isInstanceOf(VehicleNotFoundException.class)
-                .hasMessage("No Vehicle registered yet with license plate: ABC-123");
+                .isInstanceOf(ParkingCheckInException.class)
+                .hasMessage("Unable to complete vehicle check-in.")
+                .hasCauseInstanceOf(VehicleNotFoundException.class);
 
-        verify(vehicleRepository, org.mockito.Mockito.never())
-                .save(org.mockito.ArgumentMatchers.any(Vehicle.class));
-        verify(parkingRepository, org.mockito.Mockito.never())
-                .save(org.mockito.ArgumentMatchers.any(ParkingLot.class));
+        verify(vehicleRepository, never()).save(any(Vehicle.class));
+        verify(parkingRepository, never()).save(any(ParkingLot.class));
     }
 
     @Test
-    void process_shouldThrowWhenVehicleIsAlreadyParked() {
+    void process_shouldWrapWhenVehicleIsAlreadyParked() {
         Vehicle parkedVehicle = Vehicle.builder()
                 .licensePlate("ABC-123")
                 .parkingLot(parkingLot)
@@ -115,30 +118,41 @@ class ParkingLotCheckInProcessorTest {
         when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.of(parkedVehicle));
 
         assertThatThrownBy(() -> processor.process(command))
-                .isInstanceOf(VehicleAlreadyParkedException.class)
-                .hasMessage("Vehicle is already parked.");
+                .isInstanceOf(ParkingCheckInException.class)
+                .hasMessage("Unable to complete vehicle check-in.")
+                .hasCauseInstanceOf(VehicleAlreadyParkedException.class);
 
-        verify(vehicleRepository, org.mockito.Mockito.never())
-                .save(org.mockito.ArgumentMatchers.any(Vehicle.class));
-        verify(parkingRepository, org.mockito.Mockito.never())
-                .save(org.mockito.ArgumentMatchers.any(ParkingLot.class));
+        verify(vehicleRepository, never()).save(any(Vehicle.class));
+        verify(parkingRepository, never()).save(any(ParkingLot.class));
     }
 
     @Test
-    void process_shouldThrowWhenParkingLotIsFull() {
+    void process_shouldWrapWhenParkingLotIsFull() {
         parkingLot.setOccupiedSpaces(parkingLot.getCapacity());
 
         when(parkingRepository.findById("lot-1")).thenReturn(Optional.of(parkingLot));
         when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.of(vehicle));
 
         assertThatThrownBy(() -> processor.process(command))
-                .isInstanceOf(ParkingLotFullException.class)
-                .hasMessage("Parking lot is full.");
+                .isInstanceOf(ParkingCheckInException.class)
+                .hasMessage("Unable to complete vehicle check-in.")
+                .hasCauseInstanceOf(ParkingLotFullException.class);
 
         assertThat(vehicle.getParkingLot()).isSameAs(parkingLot);
-        verify(vehicleRepository, org.mockito.Mockito.never())
-                .save(org.mockito.ArgumentMatchers.any(Vehicle.class));
-        verify(parkingRepository, org.mockito.Mockito.never())
-                .save(org.mockito.ArgumentMatchers.any(ParkingLot.class));
+        verify(vehicleRepository, never()).save(any(Vehicle.class));
+        verify(parkingRepository, never()).save(any(ParkingLot.class));
+    }
+
+    @Test
+    void process_shouldTranslateUnexpectedFailureDuringSave() {
+        when(parkingRepository.findById("lot-1")).thenReturn(Optional.of(parkingLot));
+        when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.save(vehicle))
+                .thenThrow(new RuntimeException("Unexpected error"));
+
+        assertThatThrownBy(() -> processor.process(command))
+                .isInstanceOf(ParkingCheckInException.class)
+                .hasMessage("Unable to complete vehicle check-in.")
+                .hasCauseInstanceOf(RuntimeException.class);
     }
 }

@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Data
 @AllArgsConstructor
@@ -38,7 +39,7 @@ public class Vehicle {
         }
 
         this.parkingLot = parkingLot;
-        this.parkedAt = LocalDateTime.now(Clock.systemUTC());
+        this.parkedAt = LocalDateTime.now(Clock.system(ZoneId.of("Asia/Manila")));
     }
 
     public LocalDateTime unpark() {

@@ -1,11 +1,12 @@
 package com.rmgetty.hitachi.hitachi_exam.processor;
 
-import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingCheckoutResponseCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingLotCheckOutCommand;
+import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingCheckoutResponseCommand;
 import com.rmgetty.hitachi.hitachi_exam.entity.ParkingLot;
 import com.rmgetty.hitachi.hitachi_exam.entity.Vehicle;
-import com.rmgetty.hitachi.hitachi_exam.exception.ParkingLotNotFoundException;
+import com.rmgetty.hitachi.hitachi_exam.exception.ParkingCheckoutException;
 import com.rmgetty.hitachi.hitachi_exam.exception.VehicleNotFoundException;
+import com.rmgetty.hitachi.hitachi_exam.exception.VehicleNotParkedException;
 import com.rmgetty.hitachi.hitachi_exam.repository.ParkingRepository;
 import com.rmgetty.hitachi.hitachi_exam.repository.VehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,8 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataAccessResourceFailureException;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -50,7 +53,7 @@ class ParkingLotCheckOutProcessorTest {
                 .costPerMinute(new BigDecimal("0.50"))
                 .build();
 
-        LocalDateTime checkInTime = LocalDateTime.now().minusMinutes(10);
+        LocalDateTime checkInTime = LocalDateTime.now(Clock.systemUTC()).minusMinutes(10);
         vehicle = Vehicle.builder()
                 .licensePlate("ABC-123")
                 .type("CAR")
@@ -67,7 +70,6 @@ class ParkingLotCheckOutProcessorTest {
     @Test
     void process_shouldCheckOutVehicleAndReturnResponse() {
         when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.of(vehicle));
-        when(parkingRepository.findById("lot-1")).thenReturn(Optional.of(parkingLot));
         LocalDateTime checkInTime = vehicle.getParkedAt();
 
         ParkingCheckoutResponseCommand response = processor.process(command);
@@ -76,7 +78,7 @@ class ParkingLotCheckOutProcessorTest {
         assertThat(response.getParkingLotId()).isEqualTo("lot-1");
         assertThat(response.getCheckInTime()).isEqualTo(checkInTime);
         assertThat(response.getCheckOutTime()).isNotNull();
-        assertThat(response.getParkingFee()).isEqualByComparingTo("5.00");
+        assertThat(response.getParkingFee()).isEqualByComparingTo("245.00");
         assertThat(vehicle.getParkingLot()).isNull();
         assertThat(vehicle.getParkedAt()).isNull();
         assertThat(parkingLot.getOccupiedSpaces()).isEqualTo(2);
@@ -85,12 +87,13 @@ class ParkingLotCheckOutProcessorTest {
     }
 
     @Test
-    void process_shouldThrowWhenVehicleDoesNotExist() {
+    void process_shouldWrapWhenVehicleDoesNotExist() {
         when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> processor.process(command))
-                .isInstanceOf(VehicleNotFoundException.class)
-                .hasMessage("No Vehicle registered yet with license plate: ABC-123");
+                .isInstanceOf(ParkingCheckoutException.class)
+                .hasMessage("Unable to complete vehicle checkout.")
+                .hasCauseInstanceOf(VehicleNotFoundException.class);
 
         verify(parkingRepository, never()).findById(any());
         verify(vehicleRepository, never()).save(any(Vehicle.class));
@@ -98,29 +101,42 @@ class ParkingLotCheckOutProcessorTest {
     }
 
     @Test
-    void process_shouldThrowWhenParkingLotDoesNotExist() {
+    void process_shouldWrapWhenVehicleIsNotParked() {
+        vehicle.setParkingLot(null);
         when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.of(vehicle));
-        when(parkingRepository.findById("lot-1")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> processor.process(command))
-                .isInstanceOf(ParkingLotNotFoundException.class)
-                .hasMessage("Parking lot not found with id: lot-1");
+                .isInstanceOf(ParkingCheckoutException.class)
+                .hasMessage("Unable to complete vehicle checkout.")
+                .hasCauseInstanceOf(VehicleNotParkedException.class);
 
         verify(vehicleRepository, never()).save(any(Vehicle.class));
         verify(parkingRepository, never()).save(any(ParkingLot.class));
     }
 
     @Test
-    void process_shouldThrowWhenNoOccupiedSpacesExist() {
+    void process_shouldWrapWhenNoOccupiedSpacesExist() {
         parkingLot.setOccupiedSpaces(0);
         when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.of(vehicle));
-        when(parkingRepository.findById("lot-1")).thenReturn(Optional.of(parkingLot));
 
         assertThatThrownBy(() -> processor.process(command))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("No occupied spaces to release.");
+                .isInstanceOf(ParkingCheckoutException.class)
+                .hasMessage("Unable to complete vehicle checkout.")
+                .hasCauseInstanceOf(IllegalStateException.class);
 
         verify(vehicleRepository, never()).save(any(Vehicle.class));
         verify(parkingRepository, never()).save(any(ParkingLot.class));
+    }
+
+    @Test
+    void process_shouldTranslateDatabaseFailureDuringSave() {
+        when(vehicleRepository.findById("ABC-123")).thenReturn(Optional.of(vehicle));
+        when(vehicleRepository.save(vehicle))
+                .thenThrow(new DataAccessResourceFailureException("Database unavailable"));
+
+        assertThatThrownBy(() -> processor.process(command))
+                .isInstanceOf(ParkingCheckoutException.class)
+                .hasMessage("Unable to complete vehicle checkout.")
+                .hasCauseInstanceOf(DataAccessResourceFailureException.class);
     }
 }

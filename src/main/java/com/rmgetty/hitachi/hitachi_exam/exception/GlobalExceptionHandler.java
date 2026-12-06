@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    @ExceptionHandler({ParkingLotNotFoundException.class, VehicleNotFoundException.class})
+    @ExceptionHandler({ParkingLotNotFoundException.class, VehicleNotFoundException.class, VehicleNotParkedException.class})
     public ResponseEntity<ErrorResponse> handleNotFoundException(
             RuntimeException ex) {
         ErrorResponse response = ErrorResponse.builder()
