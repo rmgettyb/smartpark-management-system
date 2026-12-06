@@ -12,7 +12,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
@@ -41,6 +40,9 @@ class JwtAuthenticationEntryPointTest {
 
             @Override
             public void setWriteListener(WriteListener listener) {
+                throw new UnsupportedOperationException(
+                        "Asynchronous writes are not supported by this test stream."
+                );
             }
         });
 

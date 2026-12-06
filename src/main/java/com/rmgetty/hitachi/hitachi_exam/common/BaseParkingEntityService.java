@@ -1,20 +1,13 @@
 package com.rmgetty.hitachi.hitachi_exam.common;
 
 import com.rmgetty.hitachi.hitachi_exam.entity.ParkingLot;
-import com.rmgetty.hitachi.hitachi_exam.entity.Vehicle;
 import com.rmgetty.hitachi.hitachi_exam.exception.ParkingLotNotFoundException;
-import com.rmgetty.hitachi.hitachi_exam.exception.VehicleNotFoundException;
 import com.rmgetty.hitachi.hitachi_exam.repository.ParkingRepository;
 import com.rmgetty.hitachi.hitachi_exam.repository.VehicleRepository;
-import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
-@Component
+@Service
 public class BaseParkingEntityService extends BaseVehicleEntityService{
 
     protected final ParkingRepository parkingRepository;

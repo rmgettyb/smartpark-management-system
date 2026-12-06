@@ -10,6 +10,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.time.LocalDateTime;
+import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 
@@ -65,6 +66,7 @@ class GlobalExceptionHandlerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).satisfies(body -> {
+            assertThat(body).isNotNull();
             assertThat(body.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
             assertThat(body.getError()).isEqualTo(HttpStatus.BAD_REQUEST.getReasonPhrase());
             assertThat(body.getMessage()).isEqualTo("Unexpected failure");
@@ -74,14 +76,15 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void handleNotFoundException_shouldReturnNotFoundErrorResponse() {
-        LocalDateTime beforeCall = LocalDateTime.now();
+        LocalDateTime beforeCall = LocalDateTime.now(Clock.systemUTC());
 
         ResponseEntity<ErrorResponse> response = handler.handleNotFoundException(
                 new ParkingLotNotFoundException("Parking lot not found"));
 
-        LocalDateTime afterCall = LocalDateTime.now();
+        LocalDateTime afterCall = LocalDateTime.now(Clock.systemUTC());
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(response.getBody()).satisfies(body -> {
+            assertThat(body).isNotNull();
             assertThat(body.getStatus()).isEqualTo(HttpStatus.NOT_FOUND.value());
             assertThat(body.getError()).isEqualTo(HttpStatus.NOT_FOUND.getReasonPhrase());
             assertThat(body.getMessage()).isEqualTo("Parking lot not found");

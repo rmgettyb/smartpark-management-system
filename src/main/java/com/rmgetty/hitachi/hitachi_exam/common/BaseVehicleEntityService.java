@@ -3,11 +3,12 @@ package com.rmgetty.hitachi.hitachi_exam.common;
 import com.rmgetty.hitachi.hitachi_exam.entity.Vehicle;
 import com.rmgetty.hitachi.hitachi_exam.exception.VehicleNotFoundException;
 import com.rmgetty.hitachi.hitachi_exam.repository.VehicleRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
+@Service
 public class BaseVehicleEntityService {
 
     protected final VehicleRepository vehicleRepository;

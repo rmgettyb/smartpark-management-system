@@ -89,10 +89,10 @@ public class ParkingServiceImpl extends BaseParkingEntityService implements Park
                         vehicleType(vehicle.getType()).
                         build()).toList();
 
-
         ParkingLotResponseCommand response = ParkingLotResponseCommand.builder()
                 .occupancy(parkingLot.getOccupiedSpaces())
                 .availability(parkingLot.getAvailableSpaces())
+                .location(parkingLot.getLocation())
                 .vehicles(vehicleList)
                 .build();
         log.info("Returning parking lot view for lotId: {}", parkingLotId);

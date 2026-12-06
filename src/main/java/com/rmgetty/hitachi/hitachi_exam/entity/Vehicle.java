@@ -11,8 +11,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Data
 @AllArgsConstructor
@@ -38,7 +38,7 @@ public class Vehicle {
         }
 
         this.parkingLot = parkingLot;
-        this.parkedAt = LocalDateTime.now();
+        this.parkedAt = LocalDateTime.now(Clock.systemUTC());
     }
 
     public LocalDateTime unpark() {

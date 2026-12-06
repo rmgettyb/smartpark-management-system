@@ -20,9 +20,9 @@ public class ParkingLotResponseCommand {
     private String parkingLotId;
     private Integer occupancy;
     private Integer availability;
+    private String location;
     private List<VehicleResponseDTO> vehicles;
 
-    private String location;
     private Integer capacity;
     private BigDecimal costPerMinute;
 }
