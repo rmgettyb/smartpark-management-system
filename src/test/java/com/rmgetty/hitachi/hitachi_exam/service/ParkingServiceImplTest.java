@@ -2,7 +2,6 @@ package com.rmgetty.hitachi.hitachi_exam.service;
 
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingCheckInCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingLotCheckOutCommand;
-import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingLotViewCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingRegistrationCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingCheckoutResponseCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingLotResponseCommand;
@@ -27,7 +26,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -134,15 +132,11 @@ class ParkingServiceImplTest {
 
     @Test
     void view_shouldReturnParkingLotWithVehicles() {
-        ParkingLotViewCommand command = ParkingLotViewCommand.builder()
-                .parkingLotId("lot-1")
-                .build();
-
         when(parkingRepository.findById("lot-1")).thenReturn(Optional.of(parkingLot));
         when(vehicleRepository.findAllByParkingLot_ParkingLotId("lot-1"))
                 .thenReturn(List.of(vehicle));
 
-        ParkingLotResponseCommand response = parkingService.view(command);
+        ParkingLotResponseCommand response = parkingService.view("lot-1");
 
         assertThat(response.getOccupancy()).isEqualTo(2);
         assertThat(response.getAvailability()).isEqualTo(8);

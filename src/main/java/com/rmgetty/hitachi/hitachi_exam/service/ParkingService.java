@@ -2,7 +2,6 @@ package com.rmgetty.hitachi.hitachi_exam.service;
 
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingCheckInCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingLotCheckOutCommand;
-import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingLotViewCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingRegistrationCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingCheckoutResponseCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingLotResponseCommand;
@@ -15,8 +14,5 @@ public interface ParkingService {
     VehicleResponseDTO checkIn(ParkingCheckInCommand command);
 
     ParkingCheckoutResponseCommand checkOut(ParkingLotCheckOutCommand command);
-    ParkingLotResponseCommand view(ParkingLotViewCommand command);
-
-
-
+    ParkingLotResponseCommand view(String parkingLotId);
 }

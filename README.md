@@ -155,7 +155,7 @@ Connection details:
 
 ## 6. API Authentication
 
-All protected API endpoints require a valid JWT Bearer token.
+All protected API endpoints require a valid JWT access token.
 
 ### Login
 
@@ -181,7 +181,7 @@ Use the generated token in subsequent requests.
 **Authorization Header:**
 
 ```http
-Authorization: Bearer P31Cqb4dHIZCO25hqIVbkp4KCqbNfwOjB7xKgfzkDv0=
+Authorization: Bearer <accessToken>
 ```
 
 ### Security Configuration
@@ -206,7 +206,7 @@ The following endpoints provide the main application operations.
 | Method | Endpoint | Description                                                                                               |
 |---|---|-----------------------------------------------------------------------------------------------------------|
 | POST | `/api/v1/parking-lots` | Register a parking lot                                                                                    |
-| GET | `/api/v1/parking-lots/view` | Retrieve occupancy, availability and vehicles currently parked in a lot |
+| GET | `/api/v1/parking-lots/view?parkingLotId={lotId}` | Retrieve occupancy, availability and vehicles currently parked in a lot |
 
 ### Vehicle Management
 
@@ -239,7 +239,7 @@ Content-Type: application/json
 }
 ```
 
-Copy the `accessToken` from the response and use it as the Bearer token in the protected API requests below.
+Copy the `accessToken` from the response and send it as a Bearer token in the protected API requests below.
 
 #### 2. Register a parking lot
 
@@ -262,20 +262,11 @@ Use the returned `parkingLotId` in the view and check-in requests.
 #### 3. View a parking lot
 
 ```http
-GET /api/v1/parking-lots/view
+GET /api/v1/parking-lots/view?parkingLotId=024967f9-0f70-49a0-be38-df646db1e660
 Authorization: Bearer <accessToken>
-Content-Type: application/json
 ```
 
-Request body:
-
-```json
-{
-  "parkingLotId": "024967f9-0f70-49a0-be38-df646db1e660"
-}
-```
-
-This endpoint expects a request body on a GET. Some HTTP clients do not support GET bodies; use Postman or a client that does.
+The lot ID is passed as a query parameter; GET requests do not require a body.
 
 #### 4. Register a vehicle
 

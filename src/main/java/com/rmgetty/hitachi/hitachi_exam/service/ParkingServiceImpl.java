@@ -3,7 +3,6 @@ package com.rmgetty.hitachi.hitachi_exam.service;
 import com.rmgetty.hitachi.hitachi_exam.common.BaseParkingEntityService;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingCheckInCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingLotCheckOutCommand;
-import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingLotViewCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.request.ParkingRegistrationCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingCheckoutResponseCommand;
 import com.rmgetty.hitachi.hitachi_exam.dto.response.ParkingLotResponseCommand;
@@ -76,11 +75,11 @@ public class ParkingServiceImpl extends BaseParkingEntityService implements Park
     }
 
     @Override
-    public ParkingLotResponseCommand view(ParkingLotViewCommand command) {
-        log.info("Fetching parking lot details for lotId: {}", command.getParkingLotId());
-        ParkingLot parkingLot = getParkingLot(command.getParkingLotId());
-        Optional<List<Vehicle>> vehicles = getVehicles(command.getParkingLotId());
-        log.info("Found {} vehicle(s) parked at lot: {}", vehicles.get().size(), command.getParkingLotId());
+    public ParkingLotResponseCommand view(String parkingLotId) {
+        log.info("Fetching parking lot details for lotId: {}", parkingLotId);
+        ParkingLot parkingLot = getParkingLot(parkingLotId);
+        Optional<List<Vehicle>> vehicles = getVehicles(parkingLotId);
+        log.info("Found {} vehicle(s) parked at lot: {}", vehicles.get().size(), parkingLotId);
 
         List<VehicleResponseDTO> vehicleList = vehicles.get()
                 .stream()
@@ -96,7 +95,7 @@ public class ParkingServiceImpl extends BaseParkingEntityService implements Park
                 .availability(parkingLot.getAvailableSpaces())
                 .vehicles(vehicleList)
                 .build();
-        log.info("Returning parking lot view for lotId: {}", command.getParkingLotId());
+        log.info("Returning parking lot view for lotId: {}", parkingLotId);
         return response;
 
     }
